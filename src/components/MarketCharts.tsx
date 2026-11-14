@@ -21,11 +21,12 @@ import { useCopy, useLang, type Lang, type Localized } from '../i18n'
 const MESES: Localized<string[]> = {
   pt: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
   en: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
 }
 
 function rotuloData(iso: string, lang: Lang) {
   const [ano, mes] = iso.split('-')
-  return `${MESES[lang][Number(mes) - 1]}/${ano.slice(2)}`
+  return `${(MESES[lang] ?? MESES.en)[Number(mes) - 1]}/${ano.slice(2)}`
 }
 
 function rotuloTick(valor: number, indicador: Indicador) {
@@ -117,6 +118,7 @@ const copyDispersao = {
     nota: (total: number, removidos: number) =>
       `${total} tickers in the chart, ${removidos} outliers left out so they don't flatten the scale.`,
   },
+  fr: { titulo: 'Prix et rentabilité', legenda: 'Les médianes divisent le graphique en quadrants. La taille des bulles représente la liquidité.', eixoX: 'Axe X', eixoY: 'Axe Y', cortar: 'Exclure les valeurs extrêmes', liquidez: 'Liquidité', aria: (x: string, y: string) => `Nuage de points : ${x} et ${y}`, vazio: 'Aucune valeur ne possède ces deux indicateurs.', nota: (total: number, removidos: number) => `${total} valeurs affichées, ${removidos} valeurs extrêmes exclues.`, },
 }
 
 export function MarketScatter({ acoes }: { acoes: Acao[] }) {
@@ -347,6 +349,7 @@ const copyRanking = {
     aria: (indicador: string) => `Ranking by ${indicador}`,
     vazio: 'No ticker has this indicator filled in.',
   },
+  fr: { titulo: 'Classement', legenda: 'Les valeurs aux extrémités de l’indicateur choisi.', indicador: 'Indicateur', ordem: 'Ordre', maiores: 'Plus élevées', menores: 'Plus faibles', mostrar: 'Afficher', aria: (indicador: string) => `Classement par ${indicador}`, vazio: 'Aucune valeur ne possède cet indicateur.', },
 }
 
 export function MarketRanking({ acoes }: { acoes: Acao[] }) {
@@ -464,6 +467,7 @@ const copyDistribuicao = {
     aria: (indicador: string) => `Distribution of ${indicador}`,
     vazio: 'No data for this indicator.',
   },
+  fr: { titulo: 'Distribution', legenda: 'Position d’une valeur par rapport au marché.', indicador: 'Indicateur', mediana: 'médiane', eixoY: 'nombre de valeurs', contagem: (total: number) => `${total} valeurs`, aria: (indicador: string) => `Distribution de ${indicador}`, vazio: 'Aucune donnée pour cet indicateur.', },
 }
 
 export function MarketHistogram({ acoes, destaque }: { acoes: Acao[]; destaque?: string }) {
@@ -683,6 +687,7 @@ const copyPrecos = {
     semHistorico:
       'None of the filtered tickers is in the exported history (it covers the 12 most liquid ones).',
   },
+  fr: { titulo: 'Historique des cours', legenda: 'La base 100 permet de comparer des cours différents sur une même échelle. Faites glisser sur le graphique pour zoomer.', escala: 'Échelle', base100: 'Base 100', preco: 'Cours en R$', verAno: 'revenir à 12 mois', aria: 'Historique des cours', eixoBase100: 'Base 100 au début', eixoPreco: 'Cours (R$)', vazio: 'Aucune série sélectionnée.', semHistorico: 'Aucune valeur filtrée ne figure dans l’historique exporté, qui couvre les 12 plus liquides.', },
 }
 
 export function MarketPrices({ historico, acoes }: { historico: Historico | null; acoes: Acao[] }) {

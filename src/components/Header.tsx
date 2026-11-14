@@ -29,11 +29,23 @@ const copy = {
     menu: 'Open menu',
     language: 'Language',
   },
+  fr: {
+    links: [
+      { href: '#sobre', label: 'À propos' },
+      { href: '#experiencia', label: 'Expérience' },
+      { href: '#projetos', label: 'Projets' },
+      { href: '#demos', label: 'Démos' },
+      { href: '#github', label: 'GitHub' },
+      { href: '#contato', label: 'Contact' },
+    ],
+    sections: 'Sections', menu: 'Ouvrir le menu', language: 'Langue',
+  },
 }
 
 const idiomas: Array<{ code: Lang; label: string }> = [
   { code: 'pt', label: 'PT' },
   { code: 'en', label: 'EN' },
+  { code: 'fr', label: 'FR' },
 ]
 
 export default function Header() {

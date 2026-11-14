@@ -64,6 +64,7 @@ const copy = {
     issoResolveu: 'This resolved it',
     falarComAgente: 'Talk to an agent',
   },
+  fr: { titulo: 'Assistant', situacao: { triagem: 'en cours de triage', resolvido_ia: 'résolu par l’IA', escalado: 'avec un agent' }, legendaFechado: 'Ticket fermé par l’assistant.', legendaEscalado: 'L’historique reste disponible pour l’agent.', legendaResolvido: 'Ticket déjà résolu.', legendaTriagem: 'Premier contact automatique basé sur les procédures informatiques.', autorAssistente: 'Assistant Bancada', autorUsuario: 'Vous', atalhoNaoFuncionou: 'Cela ne fonctionne pas', atalhoResolveu: 'Problème résolu', placeholder: 'Décrivez ce qui s’est passé après ces étapes…', enviando: 'Envoi…', enviar: 'Envoyer', issoResolveu: 'Cela a résolu le problème', falarComAgente: 'Parler à un agent', },
 }
 
 export default function BancadaAiChat({

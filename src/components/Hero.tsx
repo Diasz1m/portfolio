@@ -20,6 +20,7 @@ const copy = {
     caption: 'Full stack · Java, React, PHP and Python',
     alt: (nome: string) => `Photo of ${nome}`,
   },
+  fr: { school: 'UTFPR · Analyse des systèmes', open: 'Ouvert aux opportunités', projects: 'Voir les projets', demos: 'Essayer les démos', resume: 'CV', caption: 'Full stack · Java, React, PHP et Python', alt: (nome: string) => `Photo de ${nome}`, },
 }
 
 export default function Hero() {

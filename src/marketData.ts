@@ -101,6 +101,7 @@ export const ROTULOS: Record<Lang, Record<Indicador, string>> = {
     div_liq_patrim: 'Net debt/Equity',
     cresc_rec_5a: 'Revenue growth 5y (%)',
   },
+  fr: { cotacao: 'Cours (R$)', pl: 'P/L', pvp: 'P/VP', psr: 'PSR', div_yield: 'Rendement du dividende (%)', p_ativo: 'P/Actifs', p_cap_giro: 'P/Fonds de roulement', p_ebit: 'P/EBIT', p_ativ_circ_liq: 'P/Actifs courants nets', ev_ebit: 'EV/EBIT', ev_ebitda: 'EV/EBITDA', mrg_bruta: 'Marge brute (%)', mrg_ebit: 'Marge EBIT (%)', mrg_liq: 'Marge nette (%)', liq_corr: 'Liquidité générale', roic: 'ROIC (%)', roe: 'ROE (%)', liq_2meses: 'Liquidité sur 2 mois (R$)', patrim_liq: 'Capitaux propres (R$)', div_liq_patrim: 'Dette nette/capitaux propres', cresc_rec_5a: 'Croissance du chiffre d’affaires sur 5 ans (%)' },
 }
 
 export const INDICADORES = Object.keys(ROTULOS.pt) as Indicador[]
@@ -118,15 +119,15 @@ export const FILTROS_PADRAO: Filtros = {
 
 export const PRESETS: Array<{ nome: Localized<string>; valores: Partial<Filtros> }> = [
   {
-    nome: { pt: 'Líquidas e rentáveis', en: 'Liquid and profitable' },
+    nome: { pt: 'Líquidas e rentáveis', en: 'Liquid and profitable', fr: 'Liquides et rentables' },
     valores: { liquidezMinima: 2e7, roeMinimo: 15, excluirPrejuizo: true },
   },
   {
-    nome: { pt: 'Boas pagadoras de dividendos', en: 'Good dividend payers' },
+    nome: { pt: 'Boas pagadoras de dividendos', en: 'Good dividend payers', fr: 'Bons verseurs de dividendes' },
     valores: { dyMinimo: 8, pvpMaximo: 2, excluirPrejuizo: true },
   },
   {
-    nome: { pt: 'Descontadas', en: 'Discounted' },
+    nome: { pt: 'Descontadas', en: 'Discounted', fr: 'Sous-évaluées' },
     valores: { plMaximo: 8, pvpMaximo: 1, excluirPrejuizo: true },
   },
 ]
@@ -175,10 +176,11 @@ const ETIQUETAS: Localized<Record<Etiqueta, string>> = {
     busca: 'search',
     topN: 'top N',
   },
+  fr: { liquidez: 'liquidité', pl: 'P/L', pvp: 'P/VP', roe: 'ROE', dy: 'DY', prejuizo: 'sans pertes', busca: 'recherche', topN: 'top N' },
 }
 
 export function filtrosAtivos(filtros: Filtros, lang: Lang): string[] {
-  const etiqueta = ETIQUETAS[lang]
+  const etiqueta = ETIQUETAS[lang] ?? ETIQUETAS.en
   const lista: string[] = []
   if (filtros.liquidezMinima !== FILTROS_PADRAO.liquidezMinima) lista.push(etiqueta.liquidez)
   if (filtros.plMaximo !== null) lista.push(etiqueta.pl)
@@ -195,13 +197,14 @@ export function filtrosAtivos(filtros: Filtros, lang: Lang): string[] {
 const SUFIXOS: Localized<{ bilhao: string; milhao: string; milhar: string }> = {
   pt: { bilhao: 'bi', milhao: 'mi', milhar: 'mil' },
   en: { bilhao: 'bn', milhao: 'm', milhar: 'k' },
+  fr: { bilhao: 'Md', milhao: 'M', milhar: 'k' },
 }
 
 /** Formata valores grandes como 1,9 bi / 45,3 mi / 820 mil. */
 export function formatarGrande(valor: number | null): string {
   if (valor === null || Number.isNaN(valor)) return '—'
   const locale = localeAtual()
-  const sufixo = SUFIXOS[idiomaAtual()]
+  const sufixo = SUFIXOS[idiomaAtual()] ?? SUFIXOS.en
   const abs = Math.abs(valor)
   if (abs >= 1e9)
     return `${(valor / 1e9).toLocaleString(locale, { maximumFractionDigits: 2 })} ${sufixo.bilhao}`

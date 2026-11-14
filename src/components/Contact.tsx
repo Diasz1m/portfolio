@@ -16,6 +16,7 @@ const copy = {
     email: 'Email',
     phone: 'Phone',
   },
+  fr: { kicker: 'Contact', title: 'Parlons de votre prochain projet.', lede: 'Vous cherchez un développeur pour un backend Java, React, des intégrations ou le lancement d’un produit SaaS ? Contactez-moi.', email: 'E-mail', phone: 'Téléphone', },
 }
 
 export default function Contact() {

@@ -16,6 +16,7 @@ const copy = {
     title: 'Project demos',
     lede: 'Five ideas from GitHub running right here: the B3 indicators dashboard, the Bancada helpdesk, Flappy Bird, the socket file transfer and the currency converter. No Docker, no local backend — just open and use.',
   },
+  fr: { kicker: 'En direct', title: 'Démonstrations des projets', lede: 'Cinq projets GitHub à essayer ici : le tableau de bord B3, le support Bancada, Flappy Bird, le transfert par sockets et le convertisseur de devises. Ouvrez et utilisez-les directement.', },
 }
 
 export default function Demos() {

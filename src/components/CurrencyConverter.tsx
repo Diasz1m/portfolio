@@ -32,6 +32,7 @@ const copy = {
     detalhe: (valor: string, moeda: string, data: string) =>
       `${valor} ${moeda} · updated on ${data}`,
   },
+  fr: { titulo: 'Convertisseur de devises', apresentacaoAntes: 'Inspiré de', apresentacaoDepois: '. Taux fournis par AwesomeAPI.', valor: 'Montant', de: 'De', para: 'Vers', inverter: 'Inverser les devises', erro: 'Impossible de charger les taux pour le moment.', carregando: 'Chargement des taux…', detalhe: (valor: string, moeda: string, data: string) => `${valor} ${moeda} · mis à jour le ${data}`, },
 }
 
 export default function CurrencyConverter() {

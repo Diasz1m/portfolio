@@ -38,6 +38,7 @@ const copy = {
     open: 'Open repo',
     site: 'Website',
   },
+  fr: { kicker: 'GitHub', title: 'Dépôts en direct', loading: 'Chargement des dépôts…', count: (total: number) => `${total} dépôts publics`, failed: 'Impossible de contacter GitHub pour le moment. Les projets ci-dessus restent disponibles.', placeholder: 'Filtrer par nom, technologie ou description', filterLabel: 'Filtrer les dépôts', noDescription: 'Aucune description sur GitHub ; le code se trouve dans le dépôt.', open: 'Ouvrir le dépôt', site: 'Site web', },
 }
 
 export default function GitHubProjects() {

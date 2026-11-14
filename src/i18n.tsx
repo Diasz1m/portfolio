@@ -7,17 +7,17 @@ import {
   type ReactNode,
 } from 'react'
 
-export type Lang = 'pt' | 'en'
+export type Lang = 'pt' | 'en' | 'fr'
 
 /** Conteúdo que existe nos dois idiomas. */
-export type Localized<T> = Record<Lang, T>
+export type Localized<T> = Record<'pt' | 'en', T> & Partial<Record<'fr', T>>
 
 const STORAGE_KEY = 'portifolio:lang'
 
 function ler(): Lang | null {
   try {
     const salvo = localStorage.getItem(STORAGE_KEY)
-    return salvo === 'pt' || salvo === 'en' ? salvo : null
+    return salvo === 'pt' || salvo === 'en' || salvo === 'fr' ? salvo : null
   } catch {
     return null
   }
@@ -27,7 +27,8 @@ function ler(): Lang | null {
 function detectar(): Lang {
   const salvo = ler()
   if (salvo) return salvo
-  return navigator.language?.toLowerCase().startsWith('pt') ? 'pt' : 'en'
+  const language = navigator.language?.toLowerCase()
+  return language?.startsWith('pt') ? 'pt' : language?.startsWith('fr') ? 'fr' : 'en'
 }
 
 /**
@@ -41,7 +42,7 @@ export function idiomaAtual(): Lang {
 }
 
 export function localeAtual(): string {
-  return idioma === 'pt' ? 'pt-BR' : 'en-US'
+  return idioma === 'pt' ? 'pt-BR' : idioma === 'fr' ? 'fr-FR' : 'en-US'
 }
 
 type Contexto = { lang: Lang; setLang: (lang: Lang) => void }
@@ -54,7 +55,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   idioma = lang
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang
     try {
       localStorage.setItem(STORAGE_KEY, lang)
     } catch {
@@ -83,5 +84,5 @@ export function useSetLang(): (lang: Lang) => void {
 
 /** Escolhe o idioma de um bloco de textos declarado junto do componente. */
 export function useCopy<T>(copy: Localized<T>): T {
-  return copy[useLang()]
+  return copy[useLang()] ?? copy.en
 }

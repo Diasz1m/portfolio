@@ -13,6 +13,7 @@ import { useCopy, useLang } from './i18n'
 const copy = {
   pt: { footer: 'SPA em React + Vite · dados ao vivo do GitHub' },
   en: { footer: 'React + Vite SPA · live data from GitHub' },
+  fr: { footer: 'Application React + Vite · données GitHub en direct' },
 }
 
 export default function App() {

@@ -16,6 +16,7 @@ const copy = {
     code: 'Code on GitHub',
     demo: 'Open demo',
   },
+  fr: { kicker: 'Sélection', title: 'Projets à la une', lede: 'Quelques dépôts publics qui illustrent mon travail. Vous pouvez essayer les démonstrations plus bas sur cette page.', code: 'Code sur GitHub', demo: 'Ouvrir la démo', },
 }
 
 export default function Projects() {

@@ -10,6 +10,7 @@ const copy = {
     kicker: 'About',
     title: 'From management systems to helpdesks, by way of APIs and integrations.',
   },
+  fr: { kicker: 'À propos', title: 'Des systèmes de gestion aux centres de support, en passant par les API et les intégrations.', },
 }
 
 export default function About() {
@@ -22,14 +23,14 @@ export default function About() {
         <div className="about-copy">
           <p className="kicker">{t.kicker}</p>
           <h2>{t.title}</h2>
-          {profile.about[lang].map((paragraph) => (
+          {(profile.about[lang] ?? profile.about.en).map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
         <div className="skill-grid">
           {skills.map((group) => (
             <article className="skill-card" key={group.group.en}>
-              <h3>{group.group[lang]}</h3>
+              <h3>{(group.group[lang] ?? group.group.en)}</h3>
               <div className="chips">
                 {group.items.map((item) => (
                   <span className="chip" key={item}>

@@ -12,6 +12,7 @@ const copy = {
     title: 'Professional experience',
     lede: 'Almost six years building management systems, integrations and SaaS products in Pato Branco, Brazil.',
   },
+  fr: { kicker: 'Parcours', title: 'Expérience professionnelle', lede: 'Près de six ans à créer des systèmes de gestion, des intégrations et des produits SaaS à Pato Branco, au Brésil.', },
 }
 
 export default function Experience() {
@@ -39,7 +40,7 @@ export default function Experience() {
                 <span className="when">{job.period[lang]}</span>
               </header>
               <ul>
-                {job.points[lang].map((point) => (
+                {(job.points[lang] ?? job.points.en).map((point) => (
                   <li key={point}>{point}</li>
                 ))}
               </ul>

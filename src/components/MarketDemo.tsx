@@ -114,6 +114,14 @@ const copy = {
     aviso: (data: string) =>
       `Data from Fundamentus and Yahoo Finance, collected on ${data}. This is a study project, not investment advice.`,
   },
+  fr: {
+    titulo: 'Analyste B3', hintAntes: 'Tableau de bord de',
+    hintDepois: ' : un pipeline Python collecte les indicateurs de Fundamentus, les associe à l’historique Yahoo Finance et exporte les données. Le tableau filtre 250 valeurs dans le navigateur.',
+    chipVue: 'Vue 3 dans le projet original', coleta: (data: string) => `collecté le ${data}`,
+    carregando: 'Chargement des indicateurs…', erro: 'Impossible de charger les indicateurs.', filtros: 'Filtres', limpar: 'effacer',
+    contador: (filtradas: number, total: number) => <><b>{filtradas}</b> valeurs sur {total}</>,
+    buscar: 'Rechercher une valeur', buscaPlaceholder: 'PETR, VALE…', liquidezMinima: 'Liquidité minimale sur 2 mois', plMaximo: 'P/L maximal', pvpMaximo: 'P/VP maximal', roeMinimo: 'ROE minimal (%)', dyMinimo: 'DY minimal (%)', topN: 'Conserver les N plus liquides', todos: 'toutes', excluirPrejuizo: 'Exclure les entreprises déficitaires', atalhos: 'Raccourcis', plMediano: 'P/L médian', pvpMediano: 'P/VP médian', roeMediano: 'ROE médian', dyMediano: 'DY médian', tabelaTitulo: 'Valeurs filtrées', tabelaLegenda: 'Cliquez sur un en-tête pour trier ou sur une ligne pour la mettre en évidence.', colunaPapel: 'Valeur', vazia: 'Aucune valeur ne correspond aux filtres.', mostrando: (limite: number, total: number) => `${limite} sur ${total} affichées.`, mostrarMais: 'afficher plus', aviso: (data: string) => `Données Fundamentus et Yahoo Finance, collectées le ${data}. Projet d’étude, ne constitue pas un conseil en investissement.`,
+  },
 }
 
 function numeroOuNulo(texto: string): number | null {

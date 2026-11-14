@@ -22,6 +22,7 @@ const copy = {
     pontos: (n: number) => `Score: ${n}`,
     reiniciar: 'Space to restart',
   },
+  fr: { hintAntes: 'Adaptation pour navigateur du clone C++17 + raylib', hintDepois: ' : même gravité, mêmes tuyaux et collisions. Graphismes et sons générés par le code.', aria: 'Jeu Flappy Bird. Espace, flèche vers le haut ou clic pour voler.', voar: 'Espace, flèche ou clic pour voler', recorde: (n: number) => `Record : ${n}`, fim: 'PARTIE TERMINÉE', pontos: (n: number) => `Score : ${n}`, reiniciar: 'Espace pour recommencer', },
 }
 
 const W = 480
