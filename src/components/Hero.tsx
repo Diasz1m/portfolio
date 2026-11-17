@@ -29,7 +29,7 @@ export default function Hero() {
 
   return (
     <section className="wrap hero" id="topo">
-      <div>
+      <div className="hero-copy">
         <p className="kicker">{profile.location[lang]}</p>
         <h1>{profile.name}</h1>
         <p className="lede">{profile.headline[lang]}</p>
@@ -40,7 +40,7 @@ export default function Hero() {
         </div>
         <div className="hero-actions">
           <a className="solid-btn" href="#projetos">
-            {t.projects}
+            {t.projects} <span aria-hidden="true">↗</span>
           </a>
           <a className="ghost-btn" href="#demos">
             {t.demos}

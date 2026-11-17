@@ -25,8 +25,70 @@ export default function App() {
     document.title = `${profile.shortName} · ${profile.title[lang]}`
   }, [lang])
 
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const root = document.documentElement
+    const hero = document.querySelector<HTMLElement>('.hero')
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const distance = root.scrollHeight - window.innerHeight
+      root.style.setProperty('--scroll-progress', String(distance > 0 ? Math.min(1, window.scrollY / distance) : 0))
+      hero?.style.setProperty('--hero-drift', motion.matches ? '0px' : `${Math.min(window.scrollY, 700) * 0.08}px`)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    motion.addEventListener('change', schedule)
+    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
+    resize?.observe(document.body)
+    update()
+
+    // Observe individual elements so long demo sections never stay hidden.
+    const selector = '.section .kicker, .section h2, .section .lede, .about-copy > p:not(.kicker), .skill-card, .job, .cards > .card, .demo-stack > *, .contact-card'
+    const tracked = new Set<HTMLElement>()
+    const observer = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer?.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0, rootMargin: '0px 0px -40px 0px' }) : null
+    const register = () => {
+      document.querySelectorAll<HTMLElement>(selector).forEach((item) => {
+        if (tracked.has(item) || !observer) return
+        tracked.add(item)
+        const siblings = Array.from(item.parentElement?.children ?? [])
+        item.style.setProperty('--reveal-delay', `${Math.min(siblings.indexOf(item) % 3, 2) * 85}ms`)
+        item.classList.add('scroll-reveal')
+        observer.observe(item)
+      })
+    }
+    register()
+    // GitHub cards arrive asynchronously; include them without resetting animations.
+    const mutations = new MutationObserver(register)
+    mutations.observe(document.querySelector('main')!, { childList: true, subtree: true })
+    return () => {
+      observer?.disconnect()
+      mutations.disconnect()
+      resize?.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      motion.removeEventListener('change', schedule)
+      cancelAnimationFrame(frame)
+      root.style.removeProperty('--scroll-progress')
+      hero?.style.removeProperty('--hero-drift')
+      tracked.forEach((item) => {
+        item.classList.remove('scroll-reveal', 'is-visible')
+        item.style.removeProperty('--reveal-delay')
+      })
+    }
+  }, [])
+
   return (
     <>
+      <div className="scroll-progress" aria-hidden="true" />
       <Header />
       <main>
         <Hero />
