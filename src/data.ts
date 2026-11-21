@@ -170,9 +170,9 @@ export const featuredProjects: Array<{
   {
     name: { pt: 'Bancada', en: 'Bancada', fr: 'Bancada' },
     description: {
-      pt: 'Helpdesk interno em Vue 3 (Composition API, Router, Pinia) com o mesmo contrato de API em PHP 8 e Node/TypeScript. Auth Bearer, papéis, assistente de triagem e validação 422.',
-      en: 'Internal helpdesk in Vue 3 (Composition API, Router, Pinia) with the same API contract implemented in PHP 8 and Node/TypeScript. Bearer auth, roles, a triage assistant and 422 validation.',
-      fr: "Centre de support interne en Vue 3, avec un contrat API commun en PHP 8 et Node/TypeScript, authentification Bearer, rôles et assistant de triage.",
+      pt: 'Helpdesk interno em Vue 3 (Composition API, Router, Pinia) com o mesmo contrato de API em PHP 8 e Node/TypeScript. Auth Bearer, papéis, assistente de triagem via OpenRouter e validação 422.',
+      en: 'Internal helpdesk in Vue 3 (Composition API, Router, Pinia) with the same API contract implemented in PHP 8 and Node/TypeScript. Bearer auth, roles, an OpenRouter triage assistant and 422 validation.',
+      fr: "Centre de support interne en Vue 3, avec un contrat API commun en PHP 8 et Node/TypeScript, authentification Bearer, rôles et assistant de triage via OpenRouter.",
     },
     stack: ['Vue 3', 'PHP', 'Node', 'TypeScript', 'Docker'],
     url: 'https://github.com/Diasz1m/bancada',

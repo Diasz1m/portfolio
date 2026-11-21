@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { assistantOpening, assistantReply, type AiOutcome } from '../bancadaAi'
+import { requestReply, type AiOutcome } from '../bancadaAi'
 import { localeAtual, useCopy } from '../i18n'
 import BancadaAiChat, { type AiChatMessage } from './BancadaAiChat'
 
@@ -103,14 +103,9 @@ const seedComments = (): Comment[] => [
   },
 ]
 
-const driveOpening = assistantOpening(
-  'Liberar acesso ao drive de projetos',
-  'Carlos precisa da pasta /projetos/2026 para a proposta da ACME.',
-)
-
 const seedAi = (): Record<number, AiChatMessage[]> => ({
   3: [
-    { id: 1, role: 'assistant', body: driveOpening.body, suggestion: driveOpening.suggestion },
+    { id: 1, role: 'assistant', body: 'O acesso à pasta já foi liberado? Tente abri-la novamente e me diga o resultado.', suggestion: 'continue' },
     { id: 2, role: 'user', body: 'Resolveu, obrigado', suggestion: null },
     {
       id: 3,
@@ -129,12 +124,12 @@ const copy = {
     titulo: 'Bancada',
     aberturaAntes: 'Helpdesk interno no mesmo contrato do repositório',
     aberturaDepois:
-      ': login, papéis, assistente de triagem com procedimentos da TI, 422 no formulário e 403 se o solicitante tenta mudar status. Roda aqui no navegador, sem Docker.',
+      ': login, papéis, assistente de triagem via OpenRouter, 422 no formulário e 403 se o solicitante tenta mudar status. Roda aqui no navegador, sem Docker.',
     sair: 'Sair',
     papeis: { admin: 'admin', agente: 'agente', solicitante: 'solicitante' },
     loginKicker: 'A mesa de TI',
     loginLede:
-      'Entre com uma das contas de teste. Abra o chamado da VPN e converse com a assistente — ela usa a mesma base de procedimentos do projeto. Ana altera status; Carlos só abre e comenta; Marina é admin.',
+      'Entre com uma das contas de teste. Abra o chamado da VPN e converse com a assistente — ela usa o mesmo modelo via OpenRouter. Ana altera status; Carlos só abre e comenta; Marina é admin.',
     email: 'E-mail',
     senha: 'Senha',
     entrar: 'Entrar',
@@ -201,12 +196,12 @@ const copy = {
     titulo: 'Bancada',
     aberturaAntes: 'Internal helpdesk built to the same contract as the',
     aberturaDepois:
-      ' repository: login, roles, a triage assistant backed by IT procedures, a 422 on the form and a 403 when the requester tries to change status. It runs right here in the browser, no Docker.',
+      ' repository: login, roles, a triage assistant powered by OpenRouter, a 422 on the form and a 403 when the requester tries to change status. It runs right here in the browser, no Docker.',
     sair: 'Sign out',
     papeis: { admin: 'admin', agente: 'agent', solicitante: 'requester' },
     loginKicker: 'The IT desk',
     loginLede:
-      'Sign in with one of the test accounts. Open the VPN ticket and talk to the assistant — it works from the same procedure base as the project. Ana changes status; Carlos only opens tickets and comments; Marina is the admin.',
+      'Sign in with one of the test accounts. Open the VPN ticket and talk to the assistant — it uses the same model via OpenRouter. Ana changes status; Carlos only opens tickets and comments; Marina is the admin.',
     email: 'Email',
     senha: 'Password',
     entrar: 'Sign in',
@@ -269,7 +264,7 @@ const copy = {
     erroJaComAgente: 'This ticket is already with an agent. (409)',
     erroPermissaoChamado: 'You cannot change this ticket. (403)',
   },
-  fr: { titulo: 'Bancada', aberturaAntes: 'Centre de support interne basé sur le dépôt', aberturaDepois: ' : connexion, rôles, assistant de triage et gestion des permissions. Cette démo fonctionne dans le navigateur.', sair: 'Se déconnecter', papeis: { admin: 'admin', agente: 'agent', solicitante: 'demandeur' }, loginKicker: 'Le support informatique', loginLede: 'Connectez-vous avec un compte de test. Ouvrez le ticket VPN et parlez à l’assistant. Ana modifie le statut, Carlos ouvre des tickets et commente, et Marina est administratrice.', email: 'E-mail', senha: 'Mot de passe', entrar: 'Se connecter', dicaSenha: 'senha123 pour tous les comptes', erroLogin: 'Identifiants invalides. (401)', stats: { total: 'total', aberto: 'ouvert', em_andamento: 'en cours', resolvido: 'résolu' }, filtros: { todos: 'Tous', aberto: 'Ouvert', em_andamento: 'En cours', resolvido: 'Résolu' }, abrirChamado: 'Ouvrir un ticket', filaVazia: 'Aucun ticket pour ce filtre.', colunas: { titulo: 'Titre', status: 'Statut', prioridade: 'Priorité', ia: 'IA', responsavel: 'Responsable' }, status: { aberto: 'ouvert', em_andamento: 'en cours', resolvido: 'résolu' }, statusOpcao: { aberto: 'Ouvert', em_andamento: 'En cours', resolvido: 'Résolu' }, prioridade: { baixa: 'basse', media: 'moyenne', alta: 'haute' }, prioridadeOpcao: { baixa: 'Basse', media: 'Moyenne', alta: 'Haute' }, ia: { triagem: 'en triage', resolvido_ia: 'résolu', escalado: 'avec un agent' }, iaResumo: { triagem: 'cherche une solution', resolvido_ia: 'a résolu le ticket', escalado: 'transmis à un agent' }, voltar: '← Retour à la file', campoTitulo: 'Titre', campoPrioridade: 'Priorité', campoDescricao: 'Description', tituloObrigatorio: 'Le titre est obligatoire.', descricaoObrigatoria: 'La description est obligatoire.', chamadoNumero: (id: number) => `Ticket nº ${id}`, abertoPor: (quem: string, prioridade: string) => `Ouvert par ${quem} · priorité ${prioridade}`, comentarios: 'Commentaires', semComentarios: 'Aucun commentaire.', novoComentario: 'Nouveau commentaire', comentar: 'Commenter', triagem: 'Triage', triagemNota: 'L’assistant répond en premier. Les agents et administrateurs modifient le statut.', atribuirMim: 'Me l’attribuer', responsavel: (quem: string) => `Responsable : ${quem}`, ninguem: 'personne', assistente: (estado: string) => `Assistant : ${estado}`, erroPermissaoIa: 'Vous ne pouvez pas contacter l’assistant sur ce ticket. (403)', erroIaEncerrada: 'L’assistant a déjà fermé cette conversation. (409)', erroMensagemVazia: 'Écrivez un message. (422)', erroJaResolvido: 'Ce ticket est déjà résolu. (409)', erroJaComAgente: 'Ce ticket est déjà pris en charge. (409)', erroPermissaoChamado: 'Vous ne pouvez pas modifier ce ticket. (403)', },
+  fr: { titulo: 'Bancada', aberturaAntes: 'Centre de support interne basé sur le dépôt', aberturaDepois: ' : connexion, rôles, assistant de triage via OpenRouter et gestion des permissions. Cette démo fonctionne dans le navigateur.', sair: 'Se déconnecter', papeis: { admin: 'admin', agente: 'agent', solicitante: 'demandeur' }, loginKicker: 'Le support informatique', loginLede: 'Connectez-vous avec un compte de test. Ouvrez le ticket VPN et parlez à l’assistant. Ana modifie le statut, Carlos ouvre des tickets et commente, et Marina est administratrice.', email: 'E-mail', senha: 'Mot de passe', entrar: 'Se connecter', dicaSenha: 'senha123 pour tous les comptes', erroLogin: 'Identifiants invalides. (401)', stats: { total: 'total', aberto: 'ouvert', em_andamento: 'en cours', resolvido: 'résolu' }, filtros: { todos: 'Tous', aberto: 'Ouvert', em_andamento: 'En cours', resolvido: 'Résolu' }, abrirChamado: 'Ouvrir un ticket', filaVazia: 'Aucun ticket pour ce filtre.', colunas: { titulo: 'Titre', status: 'Statut', prioridade: 'Priorité', ia: 'IA', responsavel: 'Responsable' }, status: { aberto: 'ouvert', em_andamento: 'en cours', resolvido: 'résolu' }, statusOpcao: { aberto: 'Ouvert', em_andamento: 'En cours', resolvido: 'Résolu' }, prioridade: { baixa: 'basse', media: 'moyenne', alta: 'haute' }, prioridadeOpcao: { baixa: 'Basse', media: 'Moyenne', alta: 'Haute' }, ia: { triagem: 'en triage', resolvido_ia: 'résolu', escalado: 'avec un agent' }, iaResumo: { triagem: 'cherche une solution', resolvido_ia: 'a résolu le ticket', escalado: 'transmis à un agent' }, voltar: '← Retour à la file', campoTitulo: 'Titre', campoPrioridade: 'Priorité', campoDescricao: 'Description', tituloObrigatorio: 'Le titre est obligatoire.', descricaoObrigatoria: 'La description est obligatoire.', chamadoNumero: (id: number) => `Ticket nº ${id}`, abertoPor: (quem: string, prioridade: string) => `Ouvert par ${quem} · priorité ${prioridade}`, comentarios: 'Commentaires', semComentarios: 'Aucun commentaire.', novoComentario: 'Nouveau commentaire', comentar: 'Commenter', triagem: 'Triage', triagemNota: 'L’assistant répond en premier. Les agents et administrateurs modifient le statut.', atribuirMim: 'Me l’attribuer', responsavel: (quem: string) => `Responsable : ${quem}`, ninguem: 'personne', assistente: (estado: string) => `Assistant : ${estado}`, erroPermissaoIa: 'Vous ne pouvez pas contacter l’assistant sur ce ticket. (403)', erroIaEncerrada: 'L’assistant a déjà fermé cette conversation. (409)', erroMensagemVazia: 'Écrivez un message. (422)', erroJaResolvido: 'Ce ticket est déjà résolu. (409)', erroJaComAgente: 'Ce ticket est déjà pris en charge. (409)', erroPermissaoChamado: 'Vous ne pouvez pas modifier ce ticket. (403)', },
 }
 
 function isAgent(user: User) {
@@ -301,6 +296,7 @@ export default function BancadaDemo() {
   const [actionError, setActionError] = useState('')
   const [aiMessages, setAiMessages] = useState<Record<number, AiChatMessage[]>>(seedAi)
   const [aiError, setAiError] = useState('')
+  const [apiKey, setApiKey] = useState('')
   const aiSeq = useRef(10)
 
   const visibleTickets = useMemo(
@@ -329,25 +325,6 @@ export default function BancadaDemo() {
     const id = aiSeq.current
     aiSeq.current += 1
     return id
-  }
-
-  function bootstrapAi(ticket: Ticket) {
-    setAiMessages((current) => {
-      if (current[ticket.id]?.length) return current
-      if (ticket.status === 'resolvido' || ticket.aiOutcome !== 'triagem') return current
-      const opening = assistantOpening(ticket.title, ticket.description)
-      return {
-        ...current,
-        [ticket.id]: [
-          {
-            id: takeAiId(),
-            role: 'assistant',
-            body: opening.body,
-            suggestion: opening.suggestion,
-          },
-        ],
-      }
-    })
   }
 
   function addComment(ticketId: number, author: string, body: string) {
@@ -385,6 +362,7 @@ export default function BancadaDemo() {
   }
 
   function logout() {
+    setApiKey('')
     setUser(null)
     setScreen('login')
     setSelectedId(null)
@@ -393,13 +371,11 @@ export default function BancadaDemo() {
   }
 
   function openTicket(id: number) {
-    const ticket = tickets.find((item) => item.id === id)
     setSelectedId(id)
     setScreen('detail')
     setActionError('')
     setAiError('')
     setCommentBody('')
-    if (ticket) bootstrapAi(ticket)
   }
 
   function createTicket(event: FormEvent) {
@@ -433,33 +409,18 @@ export default function BancadaDemo() {
     setActionError('')
     setAiError('')
     setCommentBody('')
-    bootstrapAi(ticket)
   }
 
-  function sendAi(text: string) {
-    if (!user || !selected) return
-    if (!(isAgent(user) || selected.requesterId === user.id)) {
-      setAiError(t.erroPermissaoIa)
-      return
-    }
-    if (selected.status === 'resolvido' || selected.aiOutcome !== 'triagem') {
-      setAiError(t.erroIaEncerrada)
-      return
-    }
-    if (!text.trim()) {
-      setAiError(t.erroMensagemVazia)
-      return
-    }
-
-    const history = selectedAi.map((item) => ({ role: item.role, body: item.body }))
-    const reply = assistantReply(selected.title, selected.description, history, text.trim())
+  async function sendAi(text: string | null, key: string, signal: AbortSignal) {
+    if (!selected || !canChatAi) return
+    const reply = await requestReply(key, selected, selectedAi, text, signal)
+    if (signal.aborted) return
+    const turns: AiChatMessage[] = []
+    if (text !== null) turns.push({ id: takeAiId(), role: 'user', body: text, suggestion: null })
+    turns.push({ id: takeAiId(), role: 'assistant', ...reply })
     setAiMessages((current) => ({
       ...current,
-      [selected.id]: [
-        ...(current[selected.id] ?? []),
-        { id: takeAiId(), role: 'user', body: text.trim(), suggestion: null },
-        { id: takeAiId(), role: 'assistant', body: reply.body, suggestion: reply.suggestion },
-      ],
+      [selected.id]: [...(current[selected.id] ?? []), ...turns],
     }))
     setAiError('')
   }
@@ -740,6 +701,9 @@ export default function BancadaDemo() {
                 {t.abertoPor(selected.requester, t.prioridade[selected.priority])}
               </p>
               <BancadaAiChat
+                key={selected.id}
+                apiKey={apiKey}
+                onKeyChange={setApiKey}
                 outcome={selected.aiOutcome}
                 status={selected.status}
                 canChat={canChatAi}

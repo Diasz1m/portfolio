@@ -15,7 +15,9 @@ type Props = {
   canChat: boolean
   messages: AiChatMessage[]
   error: string
-  onSend: (text: string) => void
+  apiKey: string
+  onKeyChange: (value: string) => void
+  onSend: (text: string | null, key: string, signal: AbortSignal) => Promise<void>
   onResolve: () => void
   onEscalate: () => void
 }
@@ -31,12 +33,18 @@ const ATALHOS = {
 
 const copy = {
   pt: {
+    keyLabel: 'Chave pessoal do OpenRouter',
+    start: 'Iniciar triagem',
+    notice: 'O OpenRouter recebe a descrição do chamado e a conversa. Sua chave fica em memória até você sair.',
+    invalidKey: 'Confira sua chave do OpenRouter.',
+    limited: 'Limite do OpenRouter atingido. Tente mais tarde.',
+    unavailable: 'A assistente está indisponível. Tente novamente ou fale com um agente.',
+
     titulo: 'Assistente',
     situacao: { triagem: 'em triagem', resolvido_ia: 'resolvido pela IA', escalado: 'com agente' },
     legendaFechado: 'Chamado fechado pela assistente.',
     legendaEscalado: 'Histórico ficou no chamado para o agente.',
     legendaResolvido: 'Chamado já resolvido.',
-    legendaTriagem: 'Primeiro atendimento automático, com procedimentos da TI.',
     autorAssistente: 'Assistente Bancada',
     autorUsuario: 'Você',
     atalhoNaoFuncionou: 'Não funcionou',
@@ -48,12 +56,18 @@ const copy = {
     falarComAgente: 'Falar com um agente',
   },
   en: {
+    keyLabel: 'Personal OpenRouter key',
+    start: 'Start triage',
+    notice: 'OpenRouter receives the ticket details and conversation. Your key stays in memory until you sign out.',
+    invalidKey: 'Check your OpenRouter key.',
+    limited: 'OpenRouter rate limit reached. Try again later.',
+    unavailable: 'The assistant is unavailable. Try again or talk to an agent.',
+
     titulo: 'Assistant',
     situacao: { triagem: 'triaging', resolvido_ia: 'resolved by AI', escalado: 'with an agent' },
     legendaFechado: 'Ticket closed by the assistant.',
     legendaEscalado: 'The transcript stayed on the ticket for the agent.',
     legendaResolvido: 'Ticket already resolved.',
-    legendaTriagem: 'Automated first response, backed by IT procedures.',
     autorAssistente: 'Bancada assistant',
     autorUsuario: 'You',
     atalhoNaoFuncionou: "Didn't work",
@@ -64,7 +78,14 @@ const copy = {
     issoResolveu: 'This resolved it',
     falarComAgente: 'Talk to an agent',
   },
-  fr: { titulo: 'Assistant', situacao: { triagem: 'en cours de triage', resolvido_ia: 'résolu par l’IA', escalado: 'avec un agent' }, legendaFechado: 'Ticket fermé par l’assistant.', legendaEscalado: 'L’historique reste disponible pour l’agent.', legendaResolvido: 'Ticket déjà résolu.', legendaTriagem: 'Premier contact automatique basé sur les procédures informatiques.', autorAssistente: 'Assistant Bancada', autorUsuario: 'Vous', atalhoNaoFuncionou: 'Cela ne fonctionne pas', atalhoResolveu: 'Problème résolu', placeholder: 'Décrivez ce qui s’est passé après ces étapes…', enviando: 'Envoi…', enviar: 'Envoyer', issoResolveu: 'Cela a résolu le problème', falarComAgente: 'Parler à un agent', },
+  fr: {
+    keyLabel: 'Clé personnelle OpenRouter',
+    start: 'Démarrer le triage',
+    notice: 'OpenRouter reçoit le contenu du ticket et la conversation. La clé reste en mémoire jusqu’à la déconnexion.',
+    invalidKey: 'Vérifiez votre clé OpenRouter.',
+    limited: 'Limite OpenRouter atteinte. Réessayez plus tard.',
+    unavailable: 'L’assistant est indisponible. Réessayez ou contactez un agent.',
+ titulo: 'Assistant', situacao: { triagem: 'en cours de triage', resolvido_ia: 'résolu par l’IA', escalado: 'avec un agent' }, legendaFechado: 'Ticket fermé par l’assistant.', legendaEscalado: 'L’historique reste disponible pour l’agent.', legendaResolvido: 'Ticket déjà résolu.', autorAssistente: 'Assistant Bancada', autorUsuario: 'Vous', atalhoNaoFuncionou: 'Cela ne fonctionne pas', atalhoResolveu: 'Problème résolu', placeholder: 'Décrivez ce qui s’est passé après ces étapes…', enviando: 'Envoi…', enviar: 'Envoyer', issoResolveu: 'Cela a résolu le problème', falarComAgente: 'Parler à un agent', },
 }
 
 export default function BancadaAiChat({
@@ -73,6 +94,8 @@ export default function BancadaAiChat({
   canChat,
   messages,
   error,
+  apiKey,
+  onKeyChange,
   onSend,
   onResolve,
   onEscalate,
@@ -87,18 +110,41 @@ export default function BancadaAiChat({
     thread.current?.scrollTo({ top: thread.current.scrollHeight })
   }, [messages])
 
-  async function post(text: string) {
-    if (!text.trim() || sending) return
-    setSending(true)
-    await new Promise((resolve) => setTimeout(resolve, 280))
-    onSend(text.trim())
-    setDraft('')
+  const [requestError, setRequestError] = useState('')
+  const active = useRef<AbortController | null>(null)
+  useEffect(() => {
     setSending(false)
+    return () => {
+      active.current?.abort()
+      active.current = null
+    }
+  }, [canChat])
+
+  async function post(text: string | null) {
+    if (!apiKey.trim() || active.current || (text !== null && !text.trim())) return
+    const request = new AbortController()
+    active.current = request
+    setSending(true)
+    setRequestError('')
+    try {
+      await onSend(text?.trim() ?? null, apiKey.trim(), request.signal)
+      if (!request.signal.aborted) setDraft('')
+    } catch (cause) {
+      if (!request.signal.aborted) {
+        const status = cause instanceof Error ? cause.message : ''
+        setRequestError(status === '401' || status === '403' ? t.invalidKey : status === '429' ? t.limited : t.unavailable)
+      }
+    } finally {
+      if (active.current === request) {
+        active.current = null
+        setSending(false)
+      }
+    }
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    void post(draft)
+    void post(messages.length ? draft : null)
   }
 
   const subtitle =
@@ -108,7 +154,7 @@ export default function BancadaAiChat({
         ? t.legendaEscalado
         : status === 'resolvido'
           ? t.legendaResolvido
-          : t.legendaTriagem
+          : t.notice
 
   return (
     <section className="ai-chat">
@@ -127,43 +173,52 @@ export default function BancadaAiChat({
           </article>
         ))}
       </div>
-      {error ? <p className="error">{error}</p> : null}
+      {error || requestError ? <p role="alert" className="error">{error || requestError}</p> : null}
       {canChat ? (
         <form className="ai-compose" onSubmit={submit}>
-          <div className="ai-quick">
-            <button
-              className="chip"
-              type="button"
-              disabled={sending}
-              onClick={() => void post(ATALHOS.naoFuncionou)}
-            >
-              {t.atalhoNaoFuncionou}
-            </button>
-            <button
-              className="chip"
-              type="button"
-              disabled={sending}
-              onClick={() => void post(ATALHOS.resolveu)}
-            >
-              {t.atalhoResolveu}
-            </button>
-          </div>
-          <textarea
-            rows={3}
-            disabled={sending}
-            placeholder={t.placeholder}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault()
-                void post(draft)
-              }
-            }}
-          />
+          <label>
+            {t.keyLabel}
+            <input type="password" autoComplete="off" value={apiKey} disabled={sending}
+              onChange={(event) => onKeyChange(event.target.value)} />
+          </label>
+          {messages.length > 0 && (
+            <>
+              <div className="ai-quick">
+                <button
+                  className="chip"
+                  type="button"
+                  disabled={sending || !apiKey.trim()}
+                  onClick={() => void post(ATALHOS.naoFuncionou)}
+                >
+                  {t.atalhoNaoFuncionou}
+                </button>
+                <button
+                  className="chip"
+                  type="button"
+                  disabled={sending || !apiKey.trim()}
+                  onClick={() => void post(ATALHOS.resolveu)}
+                >
+                  {t.atalhoResolveu}
+                </button>
+              </div>
+              <textarea
+                rows={3}
+                disabled={sending}
+                placeholder={t.placeholder}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault()
+                    void post(draft)
+                  }
+                }}
+              />
+            </>
+          )}
           <div className="ai-actions">
-            <button className="solid-btn" type="submit" disabled={sending || !draft.trim()}>
-              {sending ? t.enviando : t.enviar}
+            <button className="solid-btn" type="submit" disabled={sending || !apiKey.trim() || (messages.length > 0 && !draft.trim())}>
+              {sending ? t.enviando : messages.length ? t.enviar : t.start}
             </button>
             <button
               className={`ghost-btn ${suggested === 'resolved' ? 'glow' : ''}`}
