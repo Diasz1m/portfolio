@@ -52,11 +52,11 @@ export const skills: Array<{ group: Localized<string>; items: string[] }> = [
   },
   {
     group: { pt: 'Frontend', en: 'Frontend', fr: 'Frontend' },
-    items: ['React', 'TypeScript', 'Angular', 'Vue 3', 'Flutter'],
+    items: ['React', 'TypeScript', 'Angular', 'Vue 3'],
   },
   {
     group: { pt: 'Dados', en: 'Data', fr: 'Données' },
-    items: ['MySQL', 'PostgreSQL', 'Redis'],
+    items: ['MySQL', 'PostgreSQL', 'Redis', 'Flyway', 'Neon'],
   },
   {
     group: { pt: 'DevOps e prática', en: 'DevOps & practice', fr: 'DevOps et pratiques' },

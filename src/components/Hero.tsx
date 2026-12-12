@@ -8,7 +8,7 @@ const copy = {
     projects: 'Ver projetos',
     demos: 'Rodar demos',
     resume: 'Currículo',
-    caption: 'Full stack · Java, React, PHP e Python',
+    caption: 'Full stack · Java, React, Angular, PHP e Python',
     alt: (nome: string) => `Foto de ${nome}`,
   },
   en: {
@@ -17,7 +17,7 @@ const copy = {
     projects: 'View projects',
     demos: 'Run demos',
     resume: 'Resume',
-    caption: 'Full stack · Java, React, PHP and Python',
+    caption: 'Full stack · Java, React, Angular, PHP and Python',
     alt: (nome: string) => `Photo of ${nome}`,
   },
   fr: { school: 'UTFPR · Analyse des systèmes', open: 'Ouvert aux opportunités', projects: 'Voir les projets', demos: 'Essayer les démos', resume: 'CV', caption: 'Full stack · Java, React, PHP et Python', alt: (nome: string) => `Photo de ${nome}`, },
