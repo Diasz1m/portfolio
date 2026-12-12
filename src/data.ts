@@ -9,7 +9,7 @@ export const profile = {
   githubUser: 'Diasz1m',
   linkedin: 'https://linkedin.com/in/matheus-dias-5691bb195',
   resume:
-    'https://docs.google.com/document/d/1KcSeIy5X52RCE4T_5GzNJ0wuK-y5403laBRkIUb_pxc/edit?usp=sharing',
+    'https://docs.google.com/document/d/1B2UcugaAXAxtWB6vno-zActXkROzj2lvRNQ0L1Ue5h8/edit?usp=sharing',
   avatar: 'https://imgur.com/muMv9e9.jpg',
   title: {
     pt: 'Desenvolvedor Full Stack',
