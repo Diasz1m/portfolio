@@ -153,9 +153,23 @@ export const featuredProjects: Array<{
   name: Localized<string>
   description: Localized<string>
   stack: string[]
-  url: string
+  url?: string
+  repositories?: Array<{ kind: 'frontend' | 'backend'; url: string }>
   demo?: string
 }> = [
+  {
+    name: { pt: 'TadeuFoods', en: 'TadeuFoods', fr: 'TadeuFoods' },
+    description: {
+      pt: 'Plataforma de delivery com interface Angular e três microserviços Java/Spring Boot para gestão, pedidos e pagamentos. Docker Compose orquestra os serviços; PostgreSQL 17 mantém dados persistentes em schemas separados, com migrações Flyway. Pode usar Neon e configurar integração com Stripe.',
+      en: 'A food delivery platform with an Angular interface and three Java/Spring Boot microservices for core operations, orders and payments. Docker Compose orchestrates the services; PostgreSQL 17 stores persistent data in separate schemas, with Flyway migrations. Neon and Stripe integration can be configured.',
+      fr: 'Plateforme de livraison avec interface Angular et trois microservices Java/Spring Boot pour la gestion, les commandes et les paiements. Docker Compose orchestre les services ; PostgreSQL 17 conserve les données dans des schémas séparés, avec des migrations Flyway. Neon et Stripe peuvent être configurés.',
+    },
+    stack: ['Angular', 'Java', 'Spring Boot', 'Microservices'],
+    repositories: [
+      { kind: 'frontend', url: 'https://github.com/Diasz1m/tadeufoods-frontend' },
+      { kind: 'backend', url: 'https://github.com/Diasz1m/tadeufoods-backend' },
+    ],
+  },
   {
     name: { pt: 'Analista B3', en: 'B3 Analyst', fr: 'Analyste B3' },
     description: {

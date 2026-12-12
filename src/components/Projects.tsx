@@ -8,6 +8,8 @@ const copy = {
     lede: 'Alguns repositórios públicos que mostram o tipo de coisa que eu construo. Os que têm demo podem ser testados aqui mesmo, mais abaixo.',
     code: 'Código no GitHub',
     demo: 'Abrir demo',
+    frontend: 'Frontend',
+    backend: 'Backend',
   },
   en: {
     kicker: 'Selection',
@@ -15,8 +17,10 @@ const copy = {
     lede: 'A few public repositories that show the kind of thing I build. The ones with a demo can be tried right here, further down.',
     code: 'Code on GitHub',
     demo: 'Open demo',
+    frontend: 'Frontend',
+    backend: 'Backend',
   },
-  fr: { kicker: 'Sélection', title: 'Projets à la une', lede: 'Quelques dépôts publics qui illustrent mon travail. Vous pouvez essayer les démonstrations plus bas sur cette page.', code: 'Code sur GitHub', demo: 'Ouvrir la démo', },
+  fr: { kicker: 'Sélection', title: 'Projets à la une', lede: 'Quelques dépôts publics qui illustrent mon travail. Vous pouvez essayer les démonstrations plus bas sur cette page.', code: 'Code sur GitHub', demo: 'Ouvrir la démo', frontend: 'Frontend', backend: 'Backend' },
 }
 
 export default function Projects() {
@@ -44,9 +48,17 @@ export default function Projects() {
               <h3>{project.name[lang]}</h3>
               <p>{project.description[lang]}</p>
               <div className="card-links">
-                <a href={project.url} target="_blank" rel="noreferrer">
-                  {t.code}
-                </a>
+                {project.repositories ? (
+                  project.repositories.map((repository) => (
+                    <a href={repository.url} target="_blank" rel="noreferrer" key={repository.kind}>
+                      {repository.kind === 'frontend' ? t.frontend : t.backend}
+                    </a>
+                  ))
+                ) : (
+                  <a href={project.url} target="_blank" rel="noreferrer">
+                    {t.code}
+                  </a>
+                )}
                 {project.demo ? <a href={project.demo}>{t.demo}</a> : null}
               </div>
             </article>
