@@ -10,7 +10,7 @@ export const profile = {
   linkedin: 'https://linkedin.com/in/matheus-dias-5691bb195',
   resume:
     'https://docs.google.com/document/d/1B2UcugaAXAxtWB6vno-zActXkROzj2lvRNQ0L1Ue5h8/edit?usp=sharing',
-  avatar: 'https://imgur.com/a/O3P7NlZ',
+  avatar: 'https://i.imgur.com/jfvKttC.jpeg',
   title: {
     pt: 'Desenvolvedor Full Stack',
     en: 'Full Stack Developer',
